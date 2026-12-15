@@ -1,6 +1,6 @@
 # seedbed
 
-A GitHub template repository with Forest's base toolchain: mise, bun workspaces, ESLint, Prettier, knip, Markdown and Gherkin lints, and a required `checks` workflow on pull requests. It holds no application code.
+A GitHub template repository with a base toolchain: mise, bun workspaces, ESLint, Prettier, knip, Markdown and Gherkin lints, and a required `checks` workflow on pull requests. It holds no application code.
 
 ## Start a project
 
@@ -26,15 +26,15 @@ A GitHub template repository with Forest's base toolchain: mise, bun workspaces,
 
 ## Scripts
 
-| Command                | Checks                                                 |
-| ---------------------- | ------------------------------------------------------ |
-| `bun run lint`         | ESLint, with the TypeScript rules                      |
-| `bun run format`       | Formats the files with Prettier                        |
-| `bun run format:check` | Fails when a file is not formatted                     |
-| `bun run knip`         | Unused files, exports and dependencies                 |
-| `bun run lint:story`   | Markdown files given as arguments, with Forest's rules |
-| `bun run test`         | Unit tests (`bun test`)                                |
-| `bun run lint:gherkin` | `.feature` files, with Forest's rules                  |
+| Command                | Checks                                                     |
+| ---------------------- | ---------------------------------------------------------- |
+| `bun run lint`         | ESLint, with the TypeScript rules                          |
+| `bun run format`       | Formats the files with Prettier                            |
+| `bun run format:check` | Fails when a file is not formatted                         |
+| `bun run knip`         | Unused files, exports and dependencies                     |
+| `bun run lint:story`   | Markdown files given as arguments, with the stories' rules |
+| `bun run test`         | Unit tests (`bun test`)                                    |
+| `bun run lint:gherkin` | `.feature` files, with the stories' rules                  |
 
 To lint every Markdown file like the CI does:
 
@@ -46,41 +46,41 @@ The skills' templates are left out: their `<placeholder>` lines fail the lint on
 
 ## Development flow
 
-The skills in `.claude/skills/` carry Forest's development flow, from a backlog ticket to a pull request:
+The skills in `.claude/skills/` take an app from loose tickets to production:
 
-| Skill                        | Does                                                                                   |
-| ---------------------------- | -------------------------------------------------------------------------------------- |
-| `/specification <ticket-id>` | Turns a backlog ticket into user stories on the stories board                          |
-| `/plan <story-id>`           | Splits a story into slices and task cards, and decides its branch                      |
-| `/implement <story-id>`      | Implements the story slice by slice, then hands over to `/pull-request`                |
-| `/pull-request <story-id>`   | Squashes the story's work into one commit and opens its pull request, ready for review |
+| Skill                     | Does                                                                        |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `/start-project`          | Connects a repository to the flow: an existing app, or a new one put online |
+| `/discover`               | Turns the whole backlog into a product brief and an order of work           |
+| `/specification <ticket>` | Turns a ticket into user stories                                            |
+| `/plan <story>`           | Splits a story into slices and tasks, and names its branch                  |
+| `/implement <story>`      | Builds the story slice by slice, with tests                                 |
+| `/pull-request <story>`   | Opens the pull request with its evidence                                    |
+| `/deploy`                 | Releases, checks production, and rolls back if a check fails                |
 
-They rely on `git-ticket-branch` and `pr`, and on the generic skills `code-review`, `tdd`, `writing-for-agents`, `codebase-design`, `diagnosing-bugs` and `domain-modeling`.
+They rely on the generic skills `pr`, `tdd`, `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling` and `writing-for-agents`.
 
-### Notion configuration
+### Use the flow in another repository
 
-The skills read the project's Notion databases from `.claude/notion.json`, committed in the project:
+The skills name no tracker, stack or host, so they work outside this template. Pull requests are opened on GitHub. From this repository, copy them into the project, then run `/start-project` there:
 
-```json
-{
-  "backlog": {
-    "dataSource": "collection://<backlog data source id>",
-    "idProperty": "<name of the backlog's ID property>"
-  },
-  "stories": {
-    "dataSource": "collection://<stories data source id>"
-  },
-  "tasks": {
-    "dataSource": "collection://<tasks data source id>"
-  }
-}
+```sh
+mkdir -p <project>/.claude
+cp -R .claude/skills <project>/.claude/
 ```
 
-The setup also records the project name and the links of the parent page and of each database. The template ships without this file. Until `bun run setup` writes it, every process skill stops and asks you to run the setup.
+`/start-project` writes two files that the other skills read:
+
+| File                           | Holds                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `docs/agents/issue-tracker.md` | Where tickets, stories and tasks live: GitHub Issues, Notion or another |
+| `docs/agents/delivery.md`      | The app's commands, environments, release and rollback                  |
+
+To support another tracker, add a file with the same headings to `.claude/skills/start-project/trackers/`.
 
 ### Set up Notion
 
-`bun run setup` asks for the project name and a Notion page, and creates three databases under that page, with Forest's properties and statuses:
+Only for projects tracked in Notion. `bun run setup` asks for the project name and a Notion page, and creates three databases under that page:
 
 | Database | Properties                                                                                                          |
 | -------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -88,7 +88,7 @@ The setup also records the project name and the links of the parent page and of 
 | Stories  | `Name`, `TASK` (`TASK-<n>`), `Status` (To Define, To Do, Doing, Review, Done 🙌), `Branch`, `Date Created`, `Tasks` |
 | Tasks    | `Name`, `#`, `Slice`, `Status` (To Do, Doing, Done), `Story`                                                        |
 
-`Tasks` and `Story` are the two sides of one relation. Each story published by `/specification` gets a Kanban board of its own tasks under `# To Do`. The Notion API cannot create database templates, so the skill adds the board instead of a "New Task" template.
+`Tasks` and `Story` are the two sides of one relation. Each story published by `/specification` gets a Kanban board of its own tasks under `# To Do`. The Notion API cannot create database templates, so `/specification` adds the board instead of a "New Task" template.
 
 The setup reaches Notion through an integration token:
 
