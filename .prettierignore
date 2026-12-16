@@ -4,5 +4,5 @@ build/
 coverage/
 bun.lock
 
-# Skills and their lint rules come from Forest as they are; lint:story checks the Markdown.
+# lint:story checks the Markdown of the skills.
 .claude/

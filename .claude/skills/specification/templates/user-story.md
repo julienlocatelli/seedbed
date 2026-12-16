@@ -2,31 +2,28 @@
 
 **As a** <persona>,
 **I want** <goal>,
-**so that** <business benefit>.
+**so that** <benefit>.
 
 ## Context
 
 <Why this story exists and what the current problem is, in 2–5 lines. No technical solution.>
 
-- Source ticket: [<ticket-id>](<backlog ticket url>)
-- Related stories: <TASK-xx links, or "none">
+- Ticket: <ticket reference or link>
+- Related stories: <references, or "none">
 
 ## Acceptance criteria
 
-<Keep exactly one of the two forms below and delete the other, with these instructions.>
+<Keep one of the two forms below and delete the other, with these instructions.>
 
-<Checklist form, when no e2e test will cover the story:>
+<Checklist form:>
 
 - [ ] <verifiable outcome>
 - [ ] <verifiable outcome>
 
-<Gherkin form, when the behaviour is observable in the application and will drive e2e tests:>
+<Gherkin form:>
 
 ```gherkin
 Feature: <feature name>
-
-  Background:
-    Given <state shared by all scenarios, only if needed>
 
   Scenario: <happy path behaviour>
     Given <context>
