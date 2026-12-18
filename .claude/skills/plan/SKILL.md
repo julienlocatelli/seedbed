@@ -14,7 +14,7 @@ Read `docs/agents/issue-tracker.md` for the tracker operations and `docs/agents/
 
 ## 1. Read
 
-Read the ticket and its tasks. Continue only when it is `Not started`; send a ticket in `To define` to `/specification`. Existing tasks mean a re-plan: see below. Then read the code the ticket touches, until you can name the files each task changes.
+Read the ticket and its tasks. Continue only when it is `Todo`; send a ticket in `To define` to `/specification`. Existing tasks mean a re-plan: see below. Then read the code the ticket touches, until you can name the files each task changes.
 
 ## 2. Draft
 
@@ -31,7 +31,7 @@ Write the draft with [templates/board.md](templates/board.md). Done when every c
 
 Show the board, the branch, what each slice depends on, and every cost or account the plan introduces. Wait for approval.
 
-Then publish the tasks and the branch, move the ticket from `Not started` to `Planned`, and read it back to compare with the board. After a failed or uncertain write, read before retrying.
+Then publish the tasks and the branch, move the ticket from `Todo` to `Planned`, and read it back to compare with the board. After a failed or uncertain write, read before retrying.
 
 Report the next step: `/implement <ticket>`.
 

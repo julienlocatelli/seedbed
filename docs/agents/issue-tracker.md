@@ -26,7 +26,7 @@ Nothing to create: both databases exist. `.claude/notion.json` holds the same da
 | State       | `Status`                                                                  |
 | ----------- | ------------------------------------------------------------------------- |
 | To define   | `To Define`                                                               |
-| Not started | `Not started`                                                             |
+| Todo        | `Todo`                                                                    |
 | Planned     | `Planned`                                                                 |
 | In progress | `In progress`                                                             |
 | Review      | `Review`                                                                  |

@@ -54,7 +54,7 @@ flowchart TD
   SP -.->|writes| AG[/"docs/agents/<br>issue-tracker.md, delivery.md"/]
   DI -.->|writes| BR[/"docs/brief.md"/]
   DI -->|"creates missing tickets"| T0(["To define"])
-  T0 -->|"/specification<br>rewrites, may split"| T1(["Not started"])
+  T0 -->|"/specification<br>rewrites, may split"| T1(["Todo"])
   T1 -->|"/plan<br>tasks and branch"| T2(["Planned"])
   T2 -->|"/implement<br>slice by slice"| T3(["In progress"])
   T3 -->|"/pull-request"| T4(["Review"])
@@ -100,10 +100,10 @@ To support another tracker, add a file with the same headings to `.claude/skills
 
 Only for projects tracked in Notion. `bun run setup` asks for the project name, the ticket prefix and a Notion page, and creates two databases under that page:
 
-| Database | Properties                                                                                                                          |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Board    | `Name`, `TASK` (`<prefix>-<n>`), `Status` (To define, Not started, Planned, In progress, Review, Done), `Branch`, `Assign`, `Tasks` |
-| Tasks    | `Name`, `#`, `Slice`, `Status` (To Do, Doing, Done), `Ticket`                                                                       |
+| Database | Properties                                                                                                                   |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Board    | `Name`, `TASK` (`<prefix>-<n>`), `Status` (To define, Todo, Planned, In progress, Review, Done), `Branch`, `Assign`, `Tasks` |
+| Tasks    | `Name`, `#`, `Slice`, `Status` (To Do, Doing, Done), `Ticket`                                                                |
 
 `Tasks` and `Ticket` are the two sides of one relation. The Notion API cannot set a status's default option, so the setup ends with one step by hand: on the board, click the `Status` property and set `To define` as its default.
 

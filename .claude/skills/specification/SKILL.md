@@ -62,8 +62,8 @@ A draft that fails keeps its text: add each failed point under `## Open question
 
 ## 8. Publish
 
-1. Rewrite the original ticket with the first draft, and move it to `Not started` when it is ready, or leave it in `To define` when it is not.
-2. Create each other ticket in `Not started` when it is ready, or in `To define` when it is not, linked to the first one as `Link split tickets` describes.
+1. Rewrite the original ticket with the first draft, and move it to `Todo` when it is ready, or leave it in `To define` when it is not.
+2. Create each other ticket in `Todo` when it is ready, or in `To define` when it is not, linked to the first one as `Link split tickets` describes.
 3. Read each one back.
 
 After a failed or uncertain write, read before retrying, so nothing is created twice.
