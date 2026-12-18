@@ -1,12 +1,12 @@
 ---
 name: specification
-description: Turn a ticket into clarified user stories with acceptance criteria, published to the project's tracker. Use when the user runs /specification <ticket>.
+description: Rewrite a ticket as a clarified user story with acceptance criteria, split it when it holds several, and publish it to the project's tracker. Use when the user runs /specification <ticket>.
 argument-hint: <ticket>
 ---
 
 # Specification
 
-Turn one ticket into one or more user stories. A ticket only holds an idea: clarify it with the user, then write the **what** and the **why**. The **how** belongs to `/plan`.
+Rewrite one ticket as a user story. A ticket in `To define` only holds an idea: clarify it with the user, then write the **what** and the **why**. The **how** belongs to `/plan`.
 
 The only writes are the tracker changes below and drafts in your scratchpad; repository files stay unchanged.
 
@@ -14,19 +14,19 @@ Read `docs/agents/issue-tracker.md` first: it says how to do each tracker operat
 
 ## 1. Read
 
-Read the ticket, its comments and its existing stories. Read `docs/brief.md`, and the code the ticket touches. Existing stories mean a previous run: show them and ask whether to resume, replace or add. A ticket that is done needs the user's confirmation.
+Read the ticket and its comments. Read `docs/brief.md`, and the code the ticket touches. A ticket past `To define` was already specified: show it and ask whether to rewrite it. A ticket that is `Planned` or later needs the user's confirmation, and one that is done is left alone.
 
 ## 2. Clarify
 
-List what is unclear: persona, value, scope, business rules, error cases, and whether the ticket holds several stories. Ask what the ticket, the brief and the code do not answer, at most four questions per round, with concrete options and your recommendation first.
+List what is unclear: persona, value, scope, business rules, error cases, and whether the ticket holds several needs. Ask what the ticket, the brief and the code do not answer, at most four questions per round, with concrete options and your recommendation first.
 
 Done when each remaining unknown can go to `Open questions` without changing the acceptance criteria.
 
 ## 3. Draft
 
-Split so that each story is valuable on its own, testable, and small enough for one pull request. Prefer several small stories.
+Split so that each ticket is valuable on its own, testable, and small enough for one pull request. Prefer several small tickets. The first one keeps the original ticket; each other one becomes a new ticket.
 
-Fill [templates/user-story.md](templates/user-story.md) for each one, with a short imperative title. Discuss in the user's language; write the stories in English unless `docs/agents/delivery.md` names another language.
+Fill [templates/user-story.md](templates/user-story.md) for each one, with a short imperative title. Discuss in the user's language; write the tickets in English unless `docs/agents/delivery.md` names another language.
 
 Pick the form of the acceptance criteria:
 
@@ -35,7 +35,7 @@ Pick the form of the acceptance criteria:
 
 ## 4. Lint
 
-Write each story to `<slug>.md` in your scratchpad, and its Gherkin alone to `<slug>.feature`. Run from the repository root until both pass:
+Write each ticket to `<slug>.md` in your scratchpad, and its Gherkin alone to `<slug>.feature`. Run from the repository root until both pass:
 
 ```sh
 npx --yes markdownlint-cli2@0.24.0 --config .claude/skills/specification/lint/.markdownlint-cli2.jsonc <slug>.md
@@ -46,6 +46,12 @@ A leftover `<placeholder>` fails the first one: fill it or remove its line.
 
 ## 5. Review and publish
 
-Show every story in full and wait for approval; after a change, lint and show again. Then publish each story in the state `To define`, read it back, and set the ticket to `Specified` once all are there. After a failed or uncertain write, read before retrying, so nothing is created twice.
+Show every ticket in full and wait for approval; after a change, lint and show again. Then:
 
-Report the link of each story and the next step: `/plan <story>`.
+1. Rewrite the original ticket with the first draft, and move it to `Not started`.
+2. Create each other ticket in `Not started`, linked to the first one as `Link split tickets` describes.
+3. Read each one back.
+
+After a failed or uncertain write, read before retrying, so nothing is created twice.
+
+Report the link of each ticket and the next step: `/plan <ticket>`.

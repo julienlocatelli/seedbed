@@ -10,7 +10,7 @@ Make a repository ready for the flow. The other skills know no tracker, stack or
 
 | File | Holds |
 | --- | --- |
-| `docs/agents/issue-tracker.md` | Where tickets, stories and tasks live, and how to read and move them |
+| `docs/agents/issue-tracker.md` | Where tickets and their tasks live, and how to read and move them |
 | `docs/agents/delivery.md` | The app's commands, environments, release and rollback |
 
 Talk with the user in their language; write the files in English. A value you did not observe or get from the user is written as `unknown`, so the gap stays visible.

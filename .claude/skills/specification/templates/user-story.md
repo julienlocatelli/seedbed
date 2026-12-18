@@ -6,10 +6,10 @@
 
 ## Context
 
-<Why this story exists and what the current problem is, in 2–5 lines. No technical solution.>
+<Why this ticket exists and what the current problem is, in 2–5 lines. No technical solution.>
 
-- Ticket: <ticket reference or link>
-- Related stories: <references, or "none">
+- Split from: <the ticket this one was split from, or "none">
+- Related tickets: <references, or "none">
 
 ## Acceptance criteria
 
@@ -38,7 +38,7 @@ Feature: <feature name>
 
 ## Out of scope
 
-- <What this story deliberately does not cover>
+- <What this ticket deliberately does not cover>
 
 ## Open questions
 
