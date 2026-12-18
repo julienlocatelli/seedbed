@@ -7,8 +7,7 @@ const API = 'https://api.notion.com/v1';
 export type NotionConfig = {
   project: string;
   parentPage: string;
-  backlog: { database: string; dataSource: string; idProperty: string };
-  stories: { database: string; dataSource: string };
+  board: { database: string; dataSource: string };
   tasks: { database: string; dataSource: string };
 };
 
@@ -33,8 +32,6 @@ const ACCESS_HELP = `To give the setup access to Notion:
 
    NOTION_TOKEN=<secret> bun run setup`;
 
-const BACKLOG_ID = 'ID';
-
 export async function setUpNotion(io: SetupIo): Promise<NotionConfig> {
   const existing = readExistingConfig(io);
   if (existing) {
@@ -48,6 +45,9 @@ export async function setUpNotion(io: SetupIo): Promise<NotionConfig> {
   const notion = client(io.token, io.fetch);
   const project = (await io.ask('Project name: ')).trim();
   if (!project) throw new SetupError('The project name is required.');
+  const prefix = parsePrefix(
+    await io.ask('Ticket prefix, such as SEED for SEED-14: '),
+  );
   const parentId = parsePageId(
     await io.ask('Notion parent page (URL or ID): '),
   );
@@ -59,6 +59,7 @@ export async function setUpNotion(io: SetupIo): Promise<NotionConfig> {
       io,
       notion,
       project,
+      prefix,
       parentId,
       String(parent.url ?? ''),
       created,
@@ -77,6 +78,7 @@ async function createAll(
   io: SetupIo,
   notion: Notion,
   project: string,
+  prefix: string,
   parentId: string,
   parentUrl: string,
   created: string[],
@@ -108,30 +110,31 @@ async function createAll(
         },
       },
     },
-    `Technical tasks of the ${project} stories, written by /plan and moved by /implement.`,
+    `Technical tasks of the ${project} tickets, written by /plan and moved by /implement.`,
   );
 
-  const stories = await createDatabase(
+  const board = await createDatabase(
     notion,
     parentId,
-    `${project} Stories`,
-    '🍃',
+    project,
+    '🌱',
     {
       Name: { title: {} },
-      TASK: { unique_id: { prefix: 'TASK' } },
+      TASK: { unique_id: { prefix } },
       Status: {
-        select: {
+        status: {
           options: [
-            { name: 'To Define', color: 'purple' },
-            { name: 'To Do', color: 'red' },
-            { name: 'Doing', color: 'yellow' },
-            { name: 'Review', color: 'default' },
-            { name: 'Done 🙌', color: 'green' },
+            { name: 'To define', color: 'purple', group: 'To-do' },
+            { name: 'Not started', color: 'default', group: 'To-do' },
+            { name: 'Planned', color: 'yellow', group: 'To-do' },
+            { name: 'In progress', color: 'blue', group: 'In progress' },
+            { name: 'Review', color: 'orange', group: 'In progress' },
+            { name: 'Done', color: 'green', group: 'Complete' },
           ],
         },
       },
       Branch: { rich_text: {} },
-      'Date Created': { created_time: {} },
+      Assign: { people: {} },
       Tasks: {
         relation: {
           data_source_id: tasks.dataSourceId,
@@ -140,50 +143,22 @@ async function createAll(
         },
       },
     },
-    `User stories of ${project}: /specification writes them, /plan splits them into tasks, /implement and /pull-request deliver them.`,
+    `Tickets of ${project}: /specification defines them, /plan splits them into tasks, /implement and /pull-request deliver them.`,
   );
   await nameSyncedRelation(
     notion,
     tasks.dataSourceId,
-    stories.dataSourceId,
-    'Story',
-  );
-
-  const backlog = await createDatabase(
-    notion,
-    parentId,
-    `${project} Backlog`,
-    '💡',
-    {
-      Name: { title: {} },
-      [BACKLOG_ID]: { unique_id: { prefix: 'BL' } },
-      Status: {
-        status: {
-          options: [
-            { name: 'To define', color: 'default', group: 'To-do' },
-            { name: 'In progress', color: 'blue', group: 'In progress' },
-            { name: 'Done', color: 'green', group: 'Complete' },
-          ],
-        },
-      },
-      Assign: { people: {} },
-      Date: { date: {} },
-    },
-    `Ideas and tickets of ${project}, turned into stories by /specification.`,
+    board.dataSourceId,
+    'Ticket',
   );
 
   const config: NotionConfig = {
     project,
     parentPage:
       parentUrl || `https://www.notion.so/${parentId.replaceAll('-', '')}`,
-    backlog: {
-      database: backlog.url,
-      dataSource: `collection://${backlog.dataSourceId}`,
-      idProperty: BACKLOG_ID,
-    },
-    stories: {
-      database: stories.url,
-      dataSource: `collection://${stories.dataSourceId}`,
+    board: {
+      database: board.url,
+      dataSource: `collection://${board.dataSourceId}`,
     },
     tasks: {
       database: tasks.url,
@@ -195,6 +170,10 @@ async function createAll(
     `Set up Notion for ${project} and wrote .claude/notion.json. Commit it.`,
   );
   printLinks(io, config);
+  // The API cannot set a status property's default option: default_option is read-only.
+  io.log(
+    `\nOne step is left, by hand: open the board ${board.url}, click the Status property, and set To define as its default option.`,
+  );
   return config;
 }
 
@@ -209,11 +188,12 @@ function readExistingConfig(io: SetupIo): NotionConfig | undefined {
       '.claude/notion.json is not valid JSON. Fix it, or delete it to set up Notion again.',
     );
   }
-  const complete =
-    config.backlog?.dataSource &&
-    config.backlog.idProperty !== undefined &&
-    config.stories?.dataSource &&
-    config.tasks?.dataSource;
+  if ('backlog' in config || 'stories' in config) {
+    throw new SetupError(
+      '.claude/notion.json describes the previous model: backlog, stories and tasks databases. The flow now uses a board of tickets and a tasks database. Move the project to the new model by hand, or delete the file and run the setup again to create new databases.',
+    );
+  }
+  const complete = config.board?.dataSource && config.tasks?.dataSource;
   if (!complete) {
     throw new SetupError(
       '.claude/notion.json is incomplete. Fix it, or delete it to set up Notion again.',
@@ -223,9 +203,18 @@ function readExistingConfig(io: SetupIo): NotionConfig | undefined {
 }
 
 function printLinks(io: SetupIo, config: NotionConfig) {
-  io.log(`- Backlog: ${config.backlog.database ?? config.backlog.dataSource}`);
-  io.log(`- Stories: ${config.stories.database ?? config.stories.dataSource}`);
-  io.log(`- Tasks:   ${config.tasks.database ?? config.tasks.dataSource}`);
+  io.log(`- Board: ${config.board.database ?? config.board.dataSource}`);
+  io.log(`- Tasks: ${config.tasks.database ?? config.tasks.dataSource}`);
+}
+
+// Notion accepts a unique ID prefix of 2 to 10 characters: a letter, then letters, digits or hyphens.
+function parsePrefix(input: string): string {
+  const prefix = input.trim();
+  if (!/^[A-Za-z][A-Za-z0-9-]{1,9}$/.test(prefix))
+    throw new SetupError(
+      `"${prefix}" is not a ticket prefix: use 2 to 10 characters, a letter then letters, digits or hyphens.`,
+    );
+  return prefix;
 }
 
 export function parsePageId(input: string): string {
@@ -295,7 +284,7 @@ async function createDatabaseIn(
   return { url: String(database.url), dataSourceId };
 }
 
-// The relation's synced property gets the stories database's title by default; Forest names it Story.
+// The relation's synced property gets the board's title by default; the flow names it Ticket.
 async function nameSyncedRelation(
   notion: Notion,
   dataSourceId: string,

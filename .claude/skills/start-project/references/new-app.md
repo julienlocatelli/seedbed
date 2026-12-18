@@ -1,6 +1,6 @@
 # New app
 
-The repository holds no app yet. The goal is an empty app **online**, before any feature: every later story then ships on a chain that already works.
+The repository holds no app yet. The goal is an empty app **online**, before any feature: every later ticket then ships on a chain that already works.
 
 ## 1. Know what to build
 

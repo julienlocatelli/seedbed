@@ -7,7 +7,7 @@ Acceptance criteria describe behaviour the user can observe. They are not test s
 - One scenario covers one behaviour, with exactly one `When`.
 - Write declarative steps: `When I log in with valid credentials`, not `When I click the "Submit" button`.
 - `Then` states an observable outcome: what the user sees or receives. Never internal state (tables, classes, queues, HTTP codes) unless the persona is an API consumer.
-- Each story has at least one happy-path scenario and one error or edge-case scenario.
+- Each ticket has at least one happy-path scenario and one error or edge-case scenario.
 - Use `Scenario Outline` with `Examples` when only data changes between scenarios.
 - Repeated keywords become `And`; never start a block with `And` or `But`.
 - Keep `Given → When → Then` order and at most 6 steps per scenario.

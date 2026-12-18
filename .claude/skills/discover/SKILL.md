@@ -30,6 +30,6 @@ Order the tickets so that the first version covers one complete journey. Anythin
 
 ## 4. Review and publish
 
-Show the brief in full and wait for approval. Then write `docs/brief.md`, and create the missing tickets the user accepted. Leave existing tickets as they are: report duplicates and let the user close them.
+Show the brief in full and wait for approval. Then write `docs/brief.md`, and create the missing tickets the user accepted, in `To define`. Leave existing tickets as they are: report duplicates and let the user close them.
 
 Finish with the first ticket to run: `/specification <ticket>`.

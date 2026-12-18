@@ -88,6 +88,7 @@ function io(overrides: Partial<SetupIo> & { answers?: string[] } = {}) {
   const answers = [
     ...(overrides.answers ?? [
       'Acme',
+      'ACME',
       `https://www.notion.so/Parent-${PARENT}`,
     ]),
   ];
@@ -106,7 +107,7 @@ function io(overrides: Partial<SetupIo> & { answers?: string[] } = {}) {
 }
 
 describe('setUpNotion', () => {
-  test('creates the tasks, stories and backlog databases with Forest properties', async () => {
+  test('creates the tasks database and the board of tickets', async () => {
     const notion = fakeNotion();
     const run = io({ fetch: notion.fetch });
 
@@ -121,7 +122,7 @@ describe('setUpNotion', () => {
           (call.body!.title as { text: { content: string } }[])[0]!.text
             .content,
       ),
-    ).toEqual(['Acme Tasks', 'Acme Stories', 'Acme Backlog']);
+    ).toEqual(['Acme Tasks', 'Acme']);
     expect(
       created.every(
         (call) =>
@@ -129,7 +130,7 @@ describe('setUpNotion', () => {
       ),
     ).toBe(true);
 
-    const [tasks, stories, backlog] = ['ds-1', 'ds-2', 'ds-3'].map((id) =>
+    const [tasks, board] = ['ds-1', 'ds-2'].map((id) =>
       notion.dataSources.get(id)!,
     );
     expect(Object.keys(tasks!).sort()).toEqual([
@@ -137,7 +138,7 @@ describe('setUpNotion', () => {
       'Name',
       'Slice',
       'Status',
-      'Story',
+      'Ticket',
     ]);
     expect(tasks!.Status).toEqual({
       status: {
@@ -148,34 +149,35 @@ describe('setUpNotion', () => {
         ],
       },
     });
-    expect(tasks!.Story).toEqual({ relation: { data_source_id: 'ds-2' } });
-    expect(Object.keys(stories!).sort()).toEqual([
+    expect(tasks!.Ticket).toEqual({ relation: { data_source_id: 'ds-2' } });
+    expect(Object.keys(board!).sort()).toEqual([
+      'Assign',
       'Branch',
-      'Date Created',
       'Name',
       'Status',
       'TASK',
       'Tasks',
     ]);
-    expect(
-      (
-        stories!.Status as { select: { options: { name: string }[] } }
-      ).select.options.map((o) => o.name),
-    ).toEqual(['To Define', 'To Do', 'Doing', 'Review', 'Done 🙌']);
-    expect(stories!.Tasks).toEqual({
+    expect(board!.TASK).toEqual({ unique_id: { prefix: 'ACME' } });
+    expect(board!.Status).toEqual({
+      status: {
+        options: [
+          { name: 'To define', color: 'purple', group: 'To-do' },
+          { name: 'Not started', color: 'default', group: 'To-do' },
+          { name: 'Planned', color: 'yellow', group: 'To-do' },
+          { name: 'In progress', color: 'blue', group: 'In progress' },
+          { name: 'Review', color: 'orange', group: 'In progress' },
+          { name: 'Done', color: 'green', group: 'Complete' },
+        ],
+      },
+    });
+    expect(board!.Tasks).toEqual({
       relation: {
         data_source_id: 'ds-1',
         type: 'dual_property',
         dual_property: {},
       },
     });
-    expect(Object.keys(backlog!).sort()).toEqual([
-      'Assign',
-      'Date',
-      'ID',
-      'Name',
-      'Status',
-    ]);
   });
 
   test('writes the configuration and prints the links', async () => {
@@ -186,12 +188,7 @@ describe('setUpNotion', () => {
     expect(JSON.parse(run.written()!)).toEqual({
       project: 'Acme',
       parentPage: `https://www.notion.so/Parent-${PARENT}`,
-      backlog: {
-        database: 'https://www.notion.so/db-3',
-        dataSource: 'collection://ds-3',
-        idProperty: 'ID',
-      },
-      stories: {
+      board: {
         database: 'https://www.notion.so/db-2',
         dataSource: 'collection://ds-2',
       },
@@ -200,7 +197,27 @@ describe('setUpNotion', () => {
         dataSource: 'collection://ds-1',
       },
     });
-    expect(run.lines).toContain('- Stories: https://www.notion.so/db-2');
+    expect(run.lines).toContain('- Board: https://www.notion.so/db-2');
+  });
+
+  test('asks to set To define as the default status by hand', async () => {
+    const run = io();
+
+    await setUpNotion(run.value);
+
+    const step = run.lines.find((line) => line.includes('by hand'));
+    expect(step).toContain('https://www.notion.so/db-2');
+    expect(step).toContain('set To define as its default option');
+  });
+
+  test('rejects a ticket prefix Notion would refuse', async () => {
+    const run = io({
+      answers: ['Acme', 'A', `https://www.notion.so/Parent-${PARENT}`],
+    });
+
+    await expect(setUpNotion(run.value)).rejects.toThrow(
+      '"A" is not a ticket prefix',
+    );
   });
 
   test('changes nothing on a configured project', async () => {
@@ -215,6 +232,17 @@ describe('setUpNotion', () => {
     expect(notion.calls).toEqual([]);
     expect(run.written()).toBeUndefined();
     expect(run.lines[0]).toBe('Acme is already set up: nothing changed.');
+  });
+
+  test('explains a configuration with the backlog, stories and tasks databases', async () => {
+    const run = io({ readConfig: () => JSON.stringify(previousModel) });
+
+    const error = await setUpNotion(run.value).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(SetupError);
+    expect((error as Error).message).toContain('backlog, stories and tasks');
+    expect((error as Error).message).not.toContain('incomplete');
+    expect(run.written()).toBeUndefined();
   });
 
   test('stops on an incomplete configuration instead of overwriting it', async () => {
@@ -247,15 +275,13 @@ describe('setUpNotion', () => {
   );
 
   test('lists the databases already created when a later one fails', async () => {
-    const run = io({ fetch: fakeNotion({ failOnDatabase: 3 }).fetch });
+    const run = io({ fetch: fakeNotion({ failOnDatabase: 2 }).fetch });
 
     const error = await setUpNotion(run.value).catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(SetupError);
     expect((error as Error).message).toContain('invalid schema');
-    expect((error as Error).message).toContain(
-      '- https://www.notion.so/db-1\n- https://www.notion.so/db-2',
-    );
+    expect((error as Error).message).toContain('- https://www.notion.so/db-1');
     expect(run.written()).toBeUndefined();
   });
 });
@@ -274,6 +300,13 @@ describe('parsePageId', () => {
 });
 
 const configured = {
+  project: 'Acme',
+  parentPage: 'https://www.notion.so/p',
+  board: { database: 'https://www.notion.so/b', dataSource: 'collection://b' },
+  tasks: { database: 'https://www.notion.so/t', dataSource: 'collection://t' },
+};
+
+const previousModel = {
   project: 'Acme',
   parentPage: 'https://www.notion.so/p',
   backlog: {

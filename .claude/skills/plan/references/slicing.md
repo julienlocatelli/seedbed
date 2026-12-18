@@ -1,6 +1,6 @@
-# Slicing a story
+# Slicing a ticket
 
-Split a story into **vertical slices**: each slice crosses every layer it needs (data, API, UI, tests) and delivers something a user can see or use. Then list the technical tasks of each slice.
+Split a ticket into **vertical slices**: each slice crosses every layer it needs (data, API, UI, tests) and delivers something a user can see or use. Then list the technical tasks of each slice.
 
 ## The demo test
 
