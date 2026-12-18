@@ -66,15 +66,15 @@ flowchart TD
 
 Each piece of work is one ticket that moves across one board, through the states above. `/specification` starts from `docs/brief.md`, and every skill reads `docs/agents/`. Each skill shows what it will write and waits for your approval first. `docs/agents/issue-tracker.md` maps the states to the tracker's labels or statuses.
 
-| Skill                     | Does                                                                        |
-| ------------------------- | --------------------------------------------------------------------------- |
-| `/start-project`          | Connects a repository to the flow: an existing app, or a new one put online |
-| `/discover`               | Turns the whole backlog into a product brief and an order of work           |
-| `/specification <ticket>` | Rewrites a ticket as a user story, and splits it when it holds several      |
-| `/plan <ticket>`          | Splits a ticket into slices and tasks, and names its branch                 |
-| `/implement <ticket>`     | Builds the ticket slice by slice, with tests                                |
-| `/pull-request <ticket>`  | Opens the pull request with its evidence                                    |
-| `/deploy`                 | Releases, checks production, and rolls back if a check fails                |
+| Skill                     | Does                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `/start-project`          | Connects a repository to the flow: an existing app, or a new one put online                                                    |
+| `/discover`               | Turns the whole backlog into a product brief and an order of work                                                              |
+| `/specification [ticket]` | Rewrites a ticket as a user story, checked by analyst and reviewer agents; without a ticket, takes the next one in `To define` |
+| `/plan <ticket>`          | Splits a ticket into slices and tasks, and names its branch                                                                    |
+| `/implement <ticket>`     | Builds the ticket slice by slice, with tests                                                                                   |
+| `/pull-request <ticket>`  | Opens the pull request with its evidence                                                                                       |
+| `/deploy`                 | Releases, checks production, and rolls back if a check fails                                                                   |
 
 They rely on the generic skills `pr`, `tdd`, `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling` and `writing-for-agents`.
 
