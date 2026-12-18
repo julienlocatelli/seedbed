@@ -163,7 +163,7 @@ describe('setUpNotion', () => {
       status: {
         options: [
           { name: 'To define', color: 'purple', group: 'To-do' },
-          { name: 'Not started', color: 'default', group: 'To-do' },
+          { name: 'Todo', color: 'default', group: 'To-do' },
           { name: 'Planned', color: 'yellow', group: 'To-do' },
           { name: 'In progress', color: 'blue', group: 'In progress' },
           { name: 'Review', color: 'orange', group: 'In progress' },
