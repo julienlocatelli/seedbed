@@ -24,3 +24,16 @@ A project created from this template gets the workflow but not the rule. To make
 ```sh
 gh api repos/{owner}/{repo}/rulesets --method POST --input .github/checks-ruleset.json
 ```
+
+## Ticket done
+
+`workflows/ticket-done.yml` runs when a pull request into `main` is merged. `bun run ticket-done` reads the Notion ticket link in the pull request body, checks that the page is on the board in `.claude/notion.json`, and sets its `Status` to `Done`.
+
+| Case                                        | Result                              |
+| ------------------------------------------- | ----------------------------------- |
+| Ticket on the board                         | Moved to `Done`                     |
+| No `.claude/notion.json`                    | Passes with a notice                |
+| No ticket link, or a page outside the board | Passes with a notice, nothing moved |
+| No `NOTION_TOKEN` secret                    | Fails, naming the secret            |
+
+The job reads the `NOTION_TOKEN` repository secret and can only read the repository. It is not part of the `checks` ruleset: a failure never blocks a merge. Pull requests from forks run without secrets.

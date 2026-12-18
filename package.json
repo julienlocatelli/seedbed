@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "setup": "bun scripts/setup.ts",
+    "ticket-done": "bun scripts/ticket-done.ts",
     "test": "bun test",
     "lint": "eslint .",
     "format": "prettier --write .",

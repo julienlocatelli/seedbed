@@ -30,7 +30,7 @@ The `checks` workflow runs the same commands on every pull request into `main`. 
 | Preview     | none                                         | none              |
 
 - Host: GitHub, repository `julienlocatelli/seedbed`, marked as a template
-- Variables: `NOTION_TOKEN`, read only by `bun run setup` from the shell; never stored in the repository
+- Variables: `NOTION_TOKEN`, a GitHub repository secret read by the `Ticket done` workflow, and passed in the shell to `bun run setup`
 
 ## Check a release
 

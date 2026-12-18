@@ -1,0 +1,12 @@
+{
+  "project": "Seedbed",
+  "parentPage": "unknown",
+  "board": {
+    "database": "https://app.notion.com/p/40974e4626fd8078ad29ff42d2f3acf0",
+    "dataSource": "collection://40974e46-26fd-8050-acff-000b4e009cd7"
+  },
+  "tasks": {
+    "database": "https://app.notion.com/p/e71b2c1a6f4d48b694b6b5bbd5879c2a",
+    "dataSource": "collection://658e28db-6073-4f0f-9347-748ca411b239"
+  }
+}
