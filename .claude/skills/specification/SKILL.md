@@ -26,6 +26,8 @@ Run the product, code and risks analysts of [references/analysts.md](references/
 
 Ask the questions that come from the merged reports, at most four per round, with concrete options and your recommendation first. Ask nothing the reports already answer.
 
+Under `/deliver`, take your recommendation as the answer to each question instead of asking it, and keep the list of questions with the option taken. A question without a clear recommendation is still asked of the user.
+
 Done when each remaining unknown can go to `Open questions` without changing the acceptance criteria.
 
 ## 4. Draft
@@ -52,7 +54,7 @@ A leftover `<placeholder>` fails the first one: fill it or remove its line.
 
 ## 6. Approve
 
-Show every ticket in full and wait for approval; after a change, lint and show again.
+Under `/deliver`, first list each question of step 3 with the option taken, so the user can change one before approving. Show every ticket in full and wait for approval; after a change, lint and show again.
 
 ## 7. Check readiness
 

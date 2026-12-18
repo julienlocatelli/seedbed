@@ -54,6 +54,7 @@ flowchart TD
   SP -.->|writes| AG[/"docs/agents/<br>issue-tracker.md, delivery.md"/]
   DI -.->|writes| BR[/"docs/brief.md"/]
   DI -->|"creates missing tickets"| T0(["To define"])
+  SH["/deliver"] -.->|"runs each step from<br>the ticket's state"| T0
   T0 -->|"/specification<br>rewrites, may split"| T1(["Todo"])
   T1 -->|"/plan<br>tasks and branch"| T2(["Planned"])
   T2 -->|"/implement<br>slice by slice"| T3(["In progress"])
@@ -74,6 +75,7 @@ Each piece of work is one ticket that moves across one board, through the states
 | `/plan <ticket>`          | Splits a ticket into slices and tasks, and names its branch                                                                    |
 | `/implement <ticket>`     | Builds the ticket slice by slice, with tests                                                                                   |
 | `/pull-request <ticket>`  | Opens the pull request with its evidence                                                                                       |
+| `/deliver <ticket>`       | Runs the steps above in order from the ticket's state, each in its own context, up to the pull request                         |
 | `/deploy`                 | Releases, checks production, and rolls back if a check fails                                                                   |
 
 They rely on the generic skills `pr`, `tdd`, `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling` and `writing-for-agents`.
