@@ -48,6 +48,27 @@ The skills' templates are left out: their `<placeholder>` lines fail the lint on
 
 The skills in `.claude/skills/` take an app from loose tickets to production:
 
+```mermaid
+flowchart TD
+  SP["/start-project"] --> DI["/discover"]
+  SP -.->|writes| AG[/"docs/agents/<br>issue-tracker.md, delivery.md"/]
+  DI -.->|writes| BR[/"docs/brief.md"/]
+  DI -->|"creates missing tickets"| T0(["Ticket: To define"])
+  T0 --> SPEC["/specification"]
+  SPEC -.->|"sets"| T1(["Ticket: Specified"])
+  SPEC -->|"one or more stories"| S0(["Story: To define"])
+  S0 -->|"/plan<br>tasks and branch"| S1(["Story: To do"])
+  S1 -->|"/implement<br>slice by slice"| S2(["Story: Doing"])
+  S2 -->|"/pull-request"| S3(["Story: Review"])
+  S3 -->|"merge, by you"| S4(["Story: Done"])
+  S4 -.->|"all its stories done"| T2(["Ticket: Done"])
+  S4 --> DEP["/deploy"]
+  DEP -->|"release, then check"| PROD[("Production")]
+  PROD -.->|"check fails"| RB["Rollback,<br>then a new ticket"]
+```
+
+`/specification` starts from `docs/brief.md`, and every skill reads `docs/agents/`. Each skill shows what it will write and waits for your approval first. `docs/agents/issue-tracker.md` maps the states to the tracker's labels or statuses.
+
 | Skill                     | Does                                                                        |
 | ------------------------- | --------------------------------------------------------------------------- |
 | `/start-project`          | Connects a repository to the flow: an existing app, or a new one put online |
