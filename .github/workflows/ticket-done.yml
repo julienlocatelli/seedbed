@@ -1,0 +1,25 @@
+name: Ticket done
+
+# Moves the Notion ticket linked in a merged pull request to Done.
+# Not a required check: a failure here never blocks a merge.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ticket-done:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+        with:
+          install_args: bun
+      - name: Move the ticket to Done
+        run: bun run ticket-done
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}

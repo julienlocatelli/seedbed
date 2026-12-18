@@ -16,13 +16,13 @@ A GitHub template repository with a base toolchain: mise, bun workspaces, ESLint
 
 ## Layout
 
-| Path        | Content                                         |
-| ----------- | ----------------------------------------------- |
-| `apps/`     | Applications, one bun workspace each            |
-| `packages/` | Shared packages, one bun workspace each         |
-| `features/` | Gherkin scenarios of the tickets                |
-| `.claude/`  | Development-flow skills and their configuration |
-| `.github/`  | The `checks` workflow and its documentation     |
+| Path        | Content                                                           |
+| ----------- | ----------------------------------------------------------------- |
+| `apps/`     | Applications, one bun workspace each                              |
+| `packages/` | Shared packages, one bun workspace each                           |
+| `features/` | Gherkin scenarios of the tickets                                  |
+| `.claude/`  | Development-flow skills and their configuration                   |
+| `.github/`  | The `checks` and `Ticket done` workflows, and their documentation |
 
 ## Scripts
 
@@ -58,7 +58,7 @@ flowchart TD
   T1 -->|"/plan<br>tasks and branch"| T2(["Planned"])
   T2 -->|"/implement<br>slice by slice"| T3(["In progress"])
   T3 -->|"/pull-request"| T4(["Review"])
-  T4 -->|"merge, by you"| T5(["Done"])
+  T4 -->|"merge, by you;<br>Ticket done workflow"| T5(["Done"])
   T5 --> DEP["/deploy"]
   DEP -->|"release, then check"| PROD[("Production")]
   PROD -.->|"check fails"| RB["Rollback,<br>then a new ticket"]
@@ -119,3 +119,12 @@ The setup reaches Notion through an integration token:
    ```
 
 Running it again on a configured project changes nothing. A `.claude/notion.json` from the previous model, with backlog, stories and tasks databases, stops the setup with an explanation. Without a token, or without access to the page, it stops and prints these steps. If it fails after creating a database, it lists it: delete it in Notion before running it again.
+
+### Move tickets to Done on merge
+
+The `Ticket done` workflow moves the Notion ticket linked in a merged pull request to `Done`. It reads `.claude/notion.json` and a `NOTION_TOKEN` repository secret:
+
+1. Give the integration access to the board: on the board, **••• → Connections**. It needs the **Read** and **Update content** capabilities.
+2. Store its secret in the repository: `gh secret set NOTION_TOKEN`, or **Settings → Secrets and variables → Actions**.
+
+Without `.claude/notion.json`, as in a project tracked in GitHub Issues, the workflow passes with a notice. Without the secret, it fails and names it. It is not a required check, so it never blocks a merge.
