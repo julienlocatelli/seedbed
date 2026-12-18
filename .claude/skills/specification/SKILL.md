@@ -1,12 +1,12 @@
 ---
 name: specification
-description: Rewrite a ticket as a clarified user story with acceptance criteria, split it when it holds several, and publish it to the project's tracker. Use when the user runs /specification <ticket>.
-argument-hint: <ticket>
+description: Rewrite a ticket as a clarified user story with acceptance criteria, split it when it holds several, and publish it to the project's tracker. Use when the user runs /specification, with or without a ticket.
+argument-hint: '[ticket]'
 ---
 
 # Specification
 
-Rewrite one ticket as a user story. A ticket in `To define` only holds an idea: clarify it with the user, then write the **what** and the **why**. The **how** belongs to `/plan`.
+Rewrite one ticket as a user story. A run handles one ticket and starts four agents at most: three analysts and one reviewer. A ticket in `To define` only holds an idea: clarify it with the user, then write the **what** and the **why**. The **how** belongs to `/plan`.
 
 The only writes are the tracker changes below and drafts in your scratchpad; repository files stay unchanged.
 
@@ -14,15 +14,21 @@ Read `docs/agents/issue-tracker.md` first: it says how to do each tracker operat
 
 ## 1. Read
 
-Read the ticket and its comments. Read `docs/brief.md`, and the code the ticket touches. A ticket past `To define` was already specified: show it and ask whether to rewrite it. A ticket that is `Planned` or later needs the user's confirmation, and one that is done is left alone.
+Without an argument, list the tickets and take the `To define` ticket with the lowest number; say which one. When none is in `To define`, say so and stop.
 
-## 2. Clarify
+Read the ticket and its comments, `docs/brief.md`, and the other tickets that are not done. A ticket past `To define` was already specified: show it and ask whether to rewrite it. A ticket that is `Planned` or later needs the user's confirmation, and one that is done is left alone.
 
-List what is unclear: persona, value, scope, business rules, error cases, and whether the ticket holds several needs. Ask what the ticket, the brief and the code do not answer, at most four questions per round, with concrete options and your recommendation first.
+## 2. Analyse
+
+Run the product, code and risks analysts of [references/analysts.md](references/analysts.md) in parallel, with the ticket, the brief and the other tickets in their prompts. Merge their reports as that file describes, and show the merged findings to the user.
+
+## 3. Clarify
+
+Ask the questions that come from the merged reports, at most four per round, with concrete options and your recommendation first. Ask nothing the reports already answer.
 
 Done when each remaining unknown can go to `Open questions` without changing the acceptance criteria.
 
-## 3. Draft
+## 4. Draft
 
 Split so that each ticket is valuable on its own, testable, and small enough for one pull request. Prefer several small tickets. The first one keeps the original ticket; each other one becomes a new ticket.
 
@@ -33,7 +39,7 @@ Pick the form of the acceptance criteria:
 - **Gherkin** when the behaviour is observable in the app and `docs/agents/delivery.md` has an end-to-end test command. Follow [references/gherkin-guidelines.md](references/gherkin-guidelines.md).
 - **Checklist** otherwise: one verifiable outcome per item.
 
-## 4. Lint
+## 5. Lint
 
 Write each ticket to `<slug>.md` in your scratchpad, and its Gherkin alone to `<slug>.feature`. Run from the repository root until both pass:
 
@@ -44,14 +50,22 @@ npx --yes gherkin-lint@4.2.4 -c .claude/skills/specification/lint/gherkin-lintrc
 
 A leftover `<placeholder>` fails the first one: fill it or remove its line.
 
-## 5. Review and publish
+## 6. Approve
 
-Show every ticket in full and wait for approval; after a change, lint and show again. Then:
+Show every ticket in full and wait for approval; after a change, lint and show again.
 
-1. Rewrite the original ticket with the first draft, and move it to `Not started`.
-2. Create each other ticket in `Not started`, linked to the first one as `Link split tickets` describes.
+## 7. Check readiness
+
+Run the reviewer of [references/definition-of-ready.md](references/definition-of-ready.md) once, on the approved drafts. It sees only the drafts and the definition of ready. Show its verdict for each draft.
+
+A draft that fails keeps its text: add each failed point under `## Open questions`, as the question the reviewer wrote, and lint it again. Do not fix it in this run.
+
+## 8. Publish
+
+1. Rewrite the original ticket with the first draft, and move it to `Not started` when it is ready, or leave it in `To define` when it is not.
+2. Create each other ticket in `Not started` when it is ready, or in `To define` when it is not, linked to the first one as `Link split tickets` describes.
 3. Read each one back.
 
 After a failed or uncertain write, read before retrying, so nothing is created twice.
 
-Report the link of each ticket and the next step: `/plan <ticket>`.
+Report the link and state of each ticket, then the next step: `/plan <ticket>` for a ready ticket, `/specification <ticket>` again for one left in `To define`. End by telling the user to run `/clear` before the next ticket, so that the next run starts from an empty context.
