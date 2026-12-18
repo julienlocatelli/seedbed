@@ -1,14 +1,16 @@
 ---
 name: pull-request
-description: Publish an implemented ticket as a GitHub pull request, with its evidence and a link to the ticket. Use when /implement hands over a ticket, or when the user asks to open its pull request.
+description: Publish an implemented ticket as a GitHub pull request, with its evidence and a link to the ticket, then work through its unresolved review threads. Use when /implement hands over a ticket, when the user asks to open its pull request, or when its pull request has review comments to address.
 argument-hint: <ticket>
 ---
 
 # Pull request
 
-Push the ticket's branch and open its pull request. Running this skill authorizes a commit, a normal push of that branch, and the creation or update of its pull request. Merging and releasing stay with the user and `/deploy`.
+Push the ticket's branch, open its pull request, then fix or answer its unresolved review threads. Running this skill authorizes a commit, a normal push of that branch, the creation or update of its pull request, and the replies to its review threads that the user approves. Merging and releasing stay with the user and `/deploy`: the skill leaves the pull request open.
 
 Read `docs/agents/issue-tracker.md` for the tracker operations and `docs/agents/delivery.md` for the commands.
+
+When the branch already has an open pull request with unresolved review threads, start at section 4.
 
 ## 1. Check the scope
 
@@ -27,4 +29,19 @@ Squash the ticket's local commits into one, `<type>(<ticket number>): <summary>`
 3. Write the body with the [pr](../pr/SKILL.md) skill, or the repository's own template. Include the link to the ticket as `Link a pull request` describes, the evidence of each criterion, and the preview URL when there is one. State a limitation at the top.
 4. Read the pull request back: its URL, its head commit and its checks. Report a running check as running.
 
-Report the pull request, its state and the next step: review, merge, then `/deploy`.
+## 4. Review threads
+
+Work through the pull request's unresolved review threads, with the calls in [references/review-threads.md](references/review-threads.md).
+
+1. List the unresolved threads, each with its author, file, line and comment, before changing anything. With none, say so and go to the report: nothing changes.
+2. Read the code each thread points at, then propose either a fix, with its diff, or a reply explaining why nothing changes. Wait for the user's approval of each proposal; they may edit or skip any.
+3. Apply the approved fixes and run every test and lint command. A failing check stops here with nothing committed: report its output.
+4. Commit the fixes as one commit, `<type>(<ticket number>): <summary>`, and push it as a normal push on top of the branch.
+5. Reply to each handled thread: a fix names the commit that addresses it, `Fixed in <short sha>.`, and an approved explanation is posted as written.
+6. Resolve each handled thread opened by a bot. A thread opened by a person stays open, for its author to resolve.
+
+That is one round. After a round that pushed, read the threads again and start a new round with the unresolved ones. After three rounds with threads still unresolved, stop and report the remaining ones.
+
+## Report
+
+Report the pull request, its state, the threads handled and those left, and the next step: review, merge, then `/deploy`.

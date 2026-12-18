@@ -59,6 +59,7 @@ flowchart TD
   T1 -->|"/plan<br>tasks and branch"| T2(["Planned"])
   T2 -->|"/implement<br>slice by slice"| T3(["In progress"])
   T3 -->|"/pull-request"| T4(["Review"])
+  T4 -.->|"/pull-request<br>fixes or answers<br>review threads"| T4
   T4 -->|"merge, by you;<br>Ticket done workflow"| T5(["Done"])
   T5 --> DEP["/deploy"]
   DEP -->|"release, then check"| PROD[("Production")]
@@ -74,9 +75,11 @@ Each piece of work is one ticket that moves across one board, through the states
 | `/specification [ticket]` | Rewrites a ticket as a user story, checked by analyst and reviewer agents; without a ticket, takes the next one in `To define` |
 | `/plan <ticket>`          | Splits a ticket into slices and tasks, and names its branch                                                                    |
 | `/implement <ticket>`     | Builds the ticket slice by slice, with tests                                                                                   |
-| `/pull-request <ticket>`  | Opens the pull request with its evidence                                                                                       |
+| `/pull-request <ticket>`  | Opens the pull request with its evidence, then fixes or answers its review threads, with your approval                         |
 | `/deliver <ticket>`       | Runs the steps above in order from the ticket's state, each in its own context, up to the pull request                         |
 | `/deploy`                 | Releases, checks production, and rolls back if a check fails                                                                   |
+
+Once the pull request is open, `/pull-request` reads its unresolved review threads, from people or bots. It lists them, proposes a fix or a reply for each, and after your approval commits and pushes the fixes once the checks pass, then replies to each thread with the commit. It resolves only the threads a bot opened, leaving the others to their author, and stops after three rounds with threads still open. It never merges.
 
 They rely on the generic skills `pr`, `tdd`, `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling` and `writing-for-agents`.
 
