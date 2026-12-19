@@ -42,6 +42,8 @@ Each `NEEDS_USER` turn is a relay: show its content to the user unchanged, wait 
 
 With `--auto`, answer each `NEEDS_USER` yourself instead: the option the skill recommends for a question, `approved` for a draft, a slice or a pull request. Show the user one line per answer you gave, and keep the pull request's push and opening in that list. A failed check or write still stops the run, as section 3 says.
 
+Under `--auto`, never accept a limitation. When `/implement` names a criterion it cannot prove, answer that the run stops, so no pull request is opened, and report that criterion to the user. Only the user accepts a limitation, in a run without `--auto`.
+
 Done when the subagent ends with `STEP_DONE` or `STEP_STOPPED`.
 
 ## 3. Go on or stop

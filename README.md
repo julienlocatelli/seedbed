@@ -81,6 +81,8 @@ Each piece of work is one ticket that moves across one board, through the states
 
 Once the pull request is open, `/pull-request` reads its unresolved review threads, from people or bots. It lists them, proposes a fix or a reply for each, and after your approval commits and pushes the fixes once the checks pass, then replies to each thread with the commit. It resolves only the threads a bot opened, leaving the others to their author, and stops after three rounds with threads still open. It never merges.
 
+The pull request is opened ready for review, so reviewers and bots can act on it at once. It is a draft only when you accepted a limitation in `/implement`, a criterion left unproven: the limitation heads its body under `## Accepted limitation`, and a later run leaves it a draft. A draft without that heading is marked ready. `/deliver --auto` never accepts a limitation: on an unproven criterion it stops before the pull request and names the criterion.
+
 They rely on the generic skills `pr`, `tdd`, `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling` and `writing-for-agents`.
 
 ### Use the flow in another repository
