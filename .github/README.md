@@ -37,3 +37,5 @@ gh api repos/{owner}/{repo}/rulesets --method POST --input .github/checks-rulese
 | No `NOTION_TOKEN` secret                    | Fails, naming the secret            |
 
 The job reads the `NOTION_TOKEN` repository secret and can only read the repository. It is not part of the `checks` ruleset: a failure never blocks a merge. Pull requests from forks run without secrets.
+
+Throwaway probe line.
