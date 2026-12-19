@@ -40,3 +40,5 @@ The `checks` workflow runs the same commands on every pull request into `main`. 
 ## Roll back
 
 Revert the merge commit on a branch, `git revert -m 1 <merge commit>`, and merge it through a pull request. Projects already created from the template keep the version they were created from.
+
+<!-- SEED-30 draft probe -->
