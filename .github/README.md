@@ -17,13 +17,41 @@ Each check is its own step, named in the run:
 
 Run the same commands from the repository root to check a branch before pushing. Dependencies are installed with `bun install --frozen-lockfile --ignore-scripts`.
 
-The `checks` job is a required status check on `main`: a pull request whose checks failed or have not finished cannot be merged. Repository admins can still bypass it from the merge button.
+## Rules on `main`
 
-A project created from this template gets the workflow but not the rule. To make `checks` required in the new repository, open **Settings → Rules → Rulesets**, create a branch ruleset on the default branch, enable **Require status checks to pass** and add `checks`. Or run, from the new repository:
+`checks-ruleset.json` is the branch ruleset on the default branch. It holds two rules:
+
+| Rule                                  | Effect                                                                                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Require status checks to pass         | A pull request whose `checks` job failed or has not finished cannot be merged                                                         |
+| Require a pull request before merging | Every change goes through a pull request, which cannot be merged while a review thread is unresolved. No approving review is required |
+
+Repository admins can still bypass both rules from the merge button. Everyone else can only change `main` through a pull request: a direct push is refused.
+
+A project created from this template gets the workflow and the file, but not the ruleset. To create it, run from the new repository:
 
 ```sh
 gh api repos/{owner}/{repo}/rulesets --method POST --input .github/checks-ruleset.json
 ```
+
+A repository that already has the ruleset updates it in place, rather than creating a second one. Find its id, then replace it with the file:
+
+```sh
+gh api repos/{owner}/{repo}/rulesets --jq '.[] | select(.name == "Require checks on main") | .id'
+gh api repos/{owner}/{repo}/rulesets/<id> --method PUT --input .github/checks-ruleset.json
+```
+
+`gh api repos/{owner}/{repo}/rules/branches/main` then lists the `required_status_checks` and `pull_request` rules.
+
+## Auto-merge and branch deletion
+
+The ruleset lets GitHub merge a pull request by itself once its checks pass and its review threads are resolved. Two repository settings complete it: allowing auto-merge, so a pull request can be set to merge when it is ready, and deleting the head branch after a merge, so the branches GitHub merges do not pile up. A project created from this template gets neither. Turn them on from the new repository:
+
+```sh
+gh repo edit {owner}/{repo} --enable-auto-merge --delete-branch-on-merge
+```
+
+Or open **Settings → General → Pull Requests** and check **Allow auto-merge** and **Automatically delete head branches**. `gh api repos/{owner}/{repo} --jq '{allow_auto_merge, delete_branch_on_merge}'` then reports both as `true`.
 
 ## Ticket done
 
