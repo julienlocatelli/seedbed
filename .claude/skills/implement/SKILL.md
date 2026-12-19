@@ -34,7 +34,7 @@ When the plan does not fit, propose the task to add or remove and wait for appro
 
 Once every task is done, read the ticket again and find evidence for each criterion: a passing test, a command's output, or an observed run. A Gherkin scenario is proven only by its own passing run.
 
-Show each criterion with its evidence, or `not proven`. Tick the proven ones in the ticket. A criterion not proven stops the run here, unless the user accepts the limitation.
+Show each criterion with its evidence, or `not proven`. Tick the proven ones in the ticket. A criterion not proven stops the run here, unless the user accepts the limitation: name each unproven criterion, and recommend stopping rather than accepting it. An accepted limitation goes to `/pull-request` with the evidence, and makes its pull request a draft.
 
 ## 4. Hand over
 
