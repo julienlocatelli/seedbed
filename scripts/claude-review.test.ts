@@ -50,10 +50,12 @@ describe('claude-review workflow', () => {
       'github.event.pull_request.head.repo.full_name == github.repository',
     );
 
-    const text = await Bun.file(path).text();
-    const jobStart = text.indexOf('  claude-review:');
-    const reads = [...text.matchAll(/secrets\.CLAUDE_CODE_OAUTH_TOKEN/g)];
-    expect(reads.length).toBeGreaterThan(0);
-    for (const read of reads) expect(read.index).toBeGreaterThan(jobStart);
+    const secret = 'secrets.CLAUDE_CODE_OAUTH_TOKEN';
+    const { jobs, ...topLevel } = parsed;
+    expect(JSON.stringify(topLevel)).not.toContain(secret);
+    for (const [name, job] of Object.entries(jobs))
+      expect(JSON.stringify(job).includes(secret)).toBe(
+        name === 'claude-review',
+      );
   });
 });
