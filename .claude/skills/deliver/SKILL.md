@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Take one ticket from its state to an open pull request, running each step skill in its own context.
+description: Take one ticket from its state to an open pull request, running each step skill in its own context, and with --auto turn on its auto-merge.
 argument-hint: <ticket> [--auto]
 disable-model-invocation: true
 ---
@@ -15,13 +15,13 @@ Read `docs/agents/issue-tracker.md` for the tracker operations. If it is missing
 
 Read the ticket and map its state to the step:
 
-| State                | Step                                                          |
-| -------------------- | ------------------------------------------------------------- |
-| To define            | `/specification <ticket>`                                     |
-| Todo                 | `/plan <ticket>`                                              |
-| Planned, In progress | `/implement <ticket>`, which hands over to `/pull-request`    |
-| Review               | Report the pull request; the review and the merge stay manual |
-| Done                 | Report the ticket and leave it alone                          |
+| State                | Step                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| To define            | `/specification <ticket>`                                                                                                      |
+| Todo                 | `/plan <ticket>`                                                                                                               |
+| Planned, In progress | `/implement <ticket>`, which hands over to `/pull-request`                                                                     |
+| Review               | Report the pull request. With `--auto`, turn on auto-merge as section 4 says; without it, the review and the merge stay manual |
+| Done                 | Report the ticket and leave it alone                                                                                           |
 
 ## 2. Run the step
 
@@ -54,4 +54,20 @@ Read the ticket again.
 - When `/specification` split the ticket, go on with the original ticket only, and list the others with their state: each one can be delivered in its own run.
 - Otherwise stop: the user declined, a check failed or a write failed. Report the step, the ticket's state, the reason, and the next step. Running `/deliver <ticket>` again resumes from that state.
 
-At `Review` or `Done`, report the ticket, its pull request and its state. With `--auto`, also list every answer you gave for the user.
+At `Review` with `--auto`, turn on auto-merge as section 4 says before the report.
+
+At `Review` or `Done`, report the ticket, its pull request and its state. With `--auto`, also list every answer you gave for the user, and say whether auto-merge is on and what the merge still waits for.
+
+## 4. Turn on auto-merge
+
+Only with `--auto`, once the ticket is at `Review`. Run these calls with `gh` from the repository.
+
+1. Read the pull request: `gh pr view <pr> --json number,url,state,isDraft`. When it is a draft or not open, leave it as it is and report why auto-merge stays off.
+2. Check the repository settings and the default branch's rules with the calls in [references/auto-merge.md](references/auto-merge.md). When a setting or a rule is missing, stop at `Review`: name each one missing, and leave the pull request open without auto-merge.
+3. Turn on auto-merge with the merge-commit method: `gh pr merge <pr> --auto --merge`. Never pass `--admin`: it bypasses the rules the merge must wait for.
+4. Read it back: `gh pr view <pr> --json state,autoMergeRequest`. When `state` is `MERGED`, the pull request was merged already: report it and stop. When `autoMergeRequest.mergeMethod` is not `MERGE`, stop and report the output.
+5. List what the merge still waits for:
+   - the checks not passed yet, with `gh pr view <pr> --json statusCheckRollup --jq '.statusCheckRollup[] | select((.conclusion // .state) as $c | ["SUCCESS", "NEUTRAL", "SKIPPED"] | index($c) | not) | {name: (.name // .context), status, conclusion: (.conclusion // .state)}'`, a running check shown as running;
+   - the unresolved review threads, with the query in [../pull-request/references/review-threads.md](../pull-request/references/review-threads.md), each with its author, file and line.
+
+   With neither, say that GitHub merges the pull request once it has checked it.
