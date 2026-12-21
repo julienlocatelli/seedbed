@@ -2,9 +2,19 @@ import { describe, expect, test } from 'bun:test';
 
 const root = `${import.meta.dir}/..`;
 
-type Step = { name?: string; uses?: string; run?: string; if?: string };
+type Step = {
+  name?: string;
+  uses?: string;
+  run?: string;
+  if?: string;
+  with?: Record<string, string>;
+};
 type Job = { if?: string; steps: Step[] };
-type Workflow = { on: Record<string, unknown>; jobs: Record<string, Job> };
+type Workflow = {
+  on: Record<string, unknown>;
+  permissions: Record<string, string>;
+  jobs: Record<string, Job>;
+};
 
 const path = `${root}/.github/workflows/claude-review.yml`;
 
@@ -57,5 +67,25 @@ describe('claude-review workflow', () => {
       expect(JSON.stringify(job).includes(secret)).toBe(
         name === 'claude-review',
       );
+  });
+
+  test('the review can only comment, with read access to the code', async () => {
+    const parsed = await workflow();
+    expect(parsed.permissions).toEqual({
+      contents: 'read',
+      'pull-requests': 'write',
+    });
+    const action = parsed.jobs['claude-review'].steps.find((step) =>
+      step.uses?.startsWith('anthropics/claude-code-action@'),
+    );
+    const tools = action?.with?.claude_args
+      ?.match(/--allowedTools "([^"]+)"/)?.[1]
+      .split(',');
+    expect(tools).toEqual([
+      'mcp__github_inline_comment__create_inline_comment',
+      'Bash(gh pr comment:*)',
+      'Bash(gh pr diff:*)',
+      'Bash(gh pr view:*)',
+    ]);
   });
 });
