@@ -16,13 +16,13 @@ A GitHub template repository with a base toolchain: mise, bun workspaces, ESLint
 
 ## Layout
 
-| Path        | Content                                                           |
-| ----------- | ----------------------------------------------------------------- |
-| `apps/`     | Applications, one bun workspace each                              |
-| `packages/` | Shared packages, one bun workspace each                           |
-| `features/` | Gherkin scenarios of the tickets                                  |
-| `.claude/`  | Development-flow skills and their configuration                   |
-| `.github/`  | The `checks` and `Ticket done` workflows, and their documentation |
+| Path        | Content                                                                            |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `apps/`     | Applications, one bun workspace each                                               |
+| `packages/` | Shared packages, one bun workspace each                                            |
+| `features/` | Gherkin scenarios of the tickets                                                   |
+| `.claude/`  | Development-flow skills and their configuration                                    |
+| `.github/`  | The `checks`, `Claude review` and `Ticket done` workflows, and their documentation |
 
 ## Scripts
 
@@ -135,3 +135,12 @@ The `Ticket done` workflow moves the Notion ticket linked in a merged pull reque
 2. Store its secret in the repository: `gh secret set NOTION_TOKEN`, or **Settings → Secrets and variables → Actions**.
 
 Without `.claude/notion.json`, as in a project tracked in GitHub Issues, the workflow passes with a notice. Without the secret, it fails and names it. It is not a required check, so it never blocks a merge.
+
+### Review pull requests with Claude
+
+The `Claude review` workflow reviews each pull request into `main` from a branch of the repository, when it is opened or pushed to. Claude posts its findings as inline comments, then a short summary comment. It reads a `CLAUDE_CODE_OAUTH_TOKEN` repository secret:
+
+1. Create a token with your Claude subscription: `claude setup-token`.
+2. Store it in the repository: `gh secret set CLAUDE_CODE_OAUTH_TOKEN`, or **Settings → Secrets and variables → Actions**.
+
+Each review uses your Claude subscription and sends the pull request's diff to Anthropic. Pull requests from forks are not reviewed, and their runs never receive the secret. Without the secret, the workflow fails and names it. It is not a required check, so it never blocks a merge. Its inline comments are review threads, though: the ruleset keeps a pull request from merging until they are resolved, which `/pull-request` does for the threads a bot opened.

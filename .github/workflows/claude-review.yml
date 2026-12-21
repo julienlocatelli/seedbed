@@ -1,0 +1,52 @@
+name: Claude review
+
+# Reviews every pull request into main with Claude, as inline comments.
+# Not a required check: a failure here never blocks a merge.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# A new push replaces the review still going on the same pull request.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  claude-review:
+    # Pull requests from forks are skipped: they never run with the secret.
+    # Keep the `pull_request` trigger: `pull_request_target` would hand the secret to forks.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the Claude token
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "::error::The CLAUDE_CODE_OAUTH_TOKEN secret is missing. Create a token with 'claude setup-token', then store it with 'gh secret set CLAUDE_CODE_OAUTH_TOKEN'."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request. Read the diff with `gh pr diff` and its description with `gh pr view`.
+            Follow the coding standards in AGENTS.md and CLAUDE.md when they exist.
+            Point out bugs, security problems, missing tests and departures from the pull request's own description.
+            Put each finding as an inline comment on the line it concerns, with
+            mcp__github_inline_comment__create_inline_comment. Say nothing about what is fine.
+            End with one short summary comment, posted with `gh pr comment`.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"

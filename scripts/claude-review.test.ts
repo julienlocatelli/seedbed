@@ -1,0 +1,59 @@
+import { describe, expect, test } from 'bun:test';
+
+const root = `${import.meta.dir}/..`;
+
+type Step = { name?: string; uses?: string; run?: string; if?: string };
+type Job = { if?: string; steps: Step[] };
+type Workflow = { on: Record<string, unknown>; jobs: Record<string, Job> };
+
+const path = `${root}/.github/workflows/claude-review.yml`;
+
+async function workflow(): Promise<Workflow> {
+  return Bun.YAML.parse(await Bun.file(path).text()) as Workflow;
+}
+
+describe('claude-review workflow', () => {
+  test('its job is not the required checks job', async () => {
+    const { jobs } = await workflow();
+    expect(Object.keys(jobs)).toEqual(['claude-review']);
+
+    const ruleset = await Bun.file(
+      `${root}/.github/checks-ruleset.json`,
+    ).json();
+    const required = ruleset.rules
+      .filter(
+        (rule: { type: string }) => rule.type === 'required_status_checks',
+      )
+      .flatMap(
+        (rule: { parameters: { required_status_checks: unknown[] } }) =>
+          rule.parameters.required_status_checks,
+      );
+    expect(required).toEqual([{ context: 'checks' }]);
+  });
+
+  test('a missing secret fails, naming it, before the action runs', async () => {
+    const { steps } = (await workflow()).jobs['claude-review'];
+    const guard = steps.findIndex((step) => step.run?.includes('::error::'));
+    const action = steps.findIndex((step) =>
+      step.uses?.startsWith('anthropics/claude-code-action@'),
+    );
+    expect(guard).toBeGreaterThanOrEqual(0);
+    expect(steps[guard].run).toContain('CLAUDE_CODE_OAUTH_TOKEN');
+    expect(steps[guard].run).toContain('exit 1');
+    expect(action).toBeGreaterThan(guard);
+  });
+
+  test('a pull request from a fork is skipped and never sees the secret', async () => {
+    const parsed = await workflow();
+    expect(Object.keys(parsed.on)).toEqual(['pull_request']);
+    expect(parsed.jobs['claude-review'].if).toBe(
+      'github.event.pull_request.head.repo.full_name == github.repository',
+    );
+
+    const text = await Bun.file(path).text();
+    const jobStart = text.indexOf('  claude-review:');
+    const reads = [...text.matchAll(/secrets\.CLAUDE_CODE_OAUTH_TOKEN/g)];
+    expect(reads.length).toBeGreaterThan(0);
+    for (const read of reads) expect(read.index).toBeGreaterThan(jobStart);
+  });
+});
