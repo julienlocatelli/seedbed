@@ -53,6 +53,20 @@ gh repo edit {owner}/{repo} --enable-auto-merge --delete-branch-on-merge
 
 Or open **Settings → General → Pull Requests** and check **Allow auto-merge** and **Automatically delete head branches**. `gh api repos/{owner}/{repo} --jq '{allow_auto_merge, delete_branch_on_merge}'` then reports both as `true`.
 
+## Claude review
+
+`workflows/claude-review.yml` reviews every pull request into `main` with Claude: when it is opened, pushed to, reopened or marked ready for review. A new push cancels the review still going on the same pull request. `anthropics/claude-code-action` reads the diff and the description with `gh pr diff` and `gh pr view`, posts each finding as an inline comment, and ends with a summary comment from `gh pr comment`. It may use no other tool.
+
+| Case                         | Result                                                   |
+| ---------------------------- | -------------------------------------------------------- |
+| Pull request from a branch   | Reviewed, with inline comments and a summary             |
+| Pull request from a fork     | Not reviewed: the job is skipped and never sees a secret |
+| Pull request from Dependabot | Not reviewed: its runs get no Actions secrets            |
+| Draft pull request           | Not reviewed until it is marked ready for review         |
+| No `CLAUDE_CODE_OAUTH_TOKEN` | Fails, naming the secret and how to add it               |
+
+The job reads the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, can read the repository, and can write to pull requests. It is not part of the `checks` ruleset: a failure never blocks a merge. Its inline comments are review threads, which the ruleset requires resolved before a merge.
+
 ## Ticket done
 
 `workflows/ticket-done.yml` runs when a pull request into `main` is merged. `bun run ticket-done` reads the Notion ticket link in the pull request body, checks that the page is on the board in `.claude/notion.json`, and sets its `Status` to `Done`.
