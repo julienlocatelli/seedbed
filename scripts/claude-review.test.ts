@@ -22,6 +22,13 @@ async function workflow(): Promise<Workflow> {
   return Bun.YAML.parse(await Bun.file(path).text()) as Workflow;
 }
 
+// The job's `if`, split on `&&`: every clause must hold for the review to run.
+function condition(parsed: Workflow): string[] {
+  return (parsed.jobs['claude-review'].if ?? '')
+    .split('&&')
+    .map((clause) => clause.trim());
+}
+
 describe('claude-review workflow', () => {
   test('its job is not the required checks job', async () => {
     const { jobs } = await workflow();
@@ -56,7 +63,7 @@ describe('claude-review workflow', () => {
   test('a pull request from a fork is skipped and never sees the secret', async () => {
     const parsed = await workflow();
     expect(Object.keys(parsed.on)).toEqual(['pull_request']);
-    expect(parsed.jobs['claude-review'].if).toBe(
+    expect(condition(parsed)).toContain(
       'github.event.pull_request.head.repo.full_name == github.repository',
     );
 
@@ -87,5 +94,18 @@ describe('claude-review workflow', () => {
       'Bash(gh pr diff:*)',
       'Bash(gh pr view:*)',
     ]);
+  });
+
+  test('a pull request from Dependabot is skipped', async () => {
+    expect(condition(await workflow())).toContain(
+      "github.actor != 'dependabot[bot]'",
+    );
+  });
+
+  test('a draft is skipped until it is marked ready for review', async () => {
+    const parsed = await workflow();
+    expect(condition(parsed)).toContain('!github.event.pull_request.draft');
+    const trigger = parsed.on.pull_request as { types: string[] };
+    expect(trigger.types).toContain('ready_for_review');
   });
 });

@@ -61,6 +61,8 @@ Or open **Settings → General → Pull Requests** and check **Allow auto-merge*
 | ---------------------------- | -------------------------------------------------------- |
 | Pull request from a branch   | Reviewed, with inline comments and a summary             |
 | Pull request from a fork     | Not reviewed: the job is skipped and never sees a secret |
+| Pull request from Dependabot | Not reviewed: its runs get no Actions secrets            |
+| Draft pull request           | Not reviewed until it is marked ready for review         |
 | No `CLAUDE_CODE_OAUTH_TOKEN` | Fails, naming the secret and how to add it               |
 
 The job reads the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, can read the repository, and can write to pull requests. It is not part of the `checks` ruleset: a failure never blocks a merge. Its inline comments are review threads, which the ruleset requires resolved before a merge.

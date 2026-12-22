@@ -20,7 +20,12 @@ jobs:
   claude-review:
     # Pull requests from forks are skipped: they never run with the secret.
     # Keep the `pull_request` trigger: `pull_request_target` would hand the secret to forks.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Dependabot runs get no Actions secrets, so they are skipped too.
+    # Drafts are skipped until `ready_for_review`, so their pushes spend no subscription quota.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - name: Require the Claude token
